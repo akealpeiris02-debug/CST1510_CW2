@@ -10,7 +10,7 @@ from openai import OpenAI, OpenAIError
 # ---- Settings ------------------------------------------------------------------
 AI_PROVIDER = "groq"            # "groq" or "openai"
 AI_SETTINGS = {
-    "groq":   {"base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile"},
+    "groq":   {"base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b"},
     "openai": {"base_url": None,                              "model": "gpt-4o-mini"},
 }
 # Model names change over time. If you get a "model not found" error, look at the
