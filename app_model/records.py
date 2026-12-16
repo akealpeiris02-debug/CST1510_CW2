@@ -5,9 +5,35 @@ The table is created from raw.csv, so its columns are whatever your data has.
 Each row can be found by its row_id (SQLite's built-in rowid).
 """
 
+from pathlib import Path
+
 import pandas as pd
 
 TABLE = "records"
+RAW_CSV = Path(__file__).parent.parent / "DATA" / "raw.csv"
+
+
+def table_exists(conn):
+    """True if the records table is already in the database."""
+    cur = conn.cursor()
+    cur.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", (TABLE,))
+    return cur.fetchone() is not None
+
+
+def ensure_records(conn, csv_path=RAW_CSV):
+    """Week 12: fill the records table from raw.csv if it is missing.
+
+    app.db is never uploaded to GitHub (.gitignore), so a fresh copy of the app
+    (for example on Streamlit Cloud) starts with an empty database. raw.csv IS
+    uploaded, so the app can build its own table the first time it runs.
+    Returns True if the table is there afterwards.
+    """
+    if table_exists(conn):
+        return True
+    if not Path(csv_path).exists():
+        return False
+    load_csv(conn, csv_path)
+    return True
 
 
 def load_csv(conn, csv_path):

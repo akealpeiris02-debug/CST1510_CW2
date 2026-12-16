@@ -7,6 +7,7 @@ Run it:  streamlit run main.py
 import streamlit as st
 
 from app_model.db import connect_database
+from app_model.records import ensure_records
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
@@ -16,6 +17,7 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+ensure_records(conn)          # Week 12: a fresh deploy builds its data table from DATA/raw.csv
 
 st.title("CST1510 Data App")
 

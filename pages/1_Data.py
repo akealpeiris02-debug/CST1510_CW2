@@ -5,7 +5,7 @@ pages/1_Data.py - Week 11: look at the data, search it and sort it.
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import count_records, get_all_records, get_columns, search_records
+from app_model.records import ensure_records, count_records, get_all_records, get_columns, search_records
 from app_model.session import require_login
 
 st.set_page_config(page_title="Data", layout="wide")
@@ -13,6 +13,7 @@ require_login()
 
 st.title("Data")
 conn = connect_database()
+ensure_records(conn)          # builds the table from raw.csv on a fresh deploy
 
 try:
     df = get_all_records(conn)

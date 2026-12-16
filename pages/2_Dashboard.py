@@ -8,7 +8,7 @@ My question: which group has the highest average value?
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import get_all_records
+from app_model.records import ensure_records, get_all_records
 from app_model.session import require_login
 
 st.set_page_config(page_title="Dashboard", layout="wide")
@@ -16,6 +16,7 @@ require_login()
 
 st.title("Dashboard")
 conn = connect_database()
+ensure_records(conn)          # builds the table from raw.csv on a fresh deploy
 df = get_all_records(conn)
 conn.close()
 
@@ -27,7 +28,9 @@ if df.empty:
 text_columns = list(df.select_dtypes(exclude="number").columns)
 number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
 
-category = st.sidebar.selectbox("Group by (text column)", text_columns)
+# start on the text column with the fewest different values (continent), not one with a value per row (country)
+default_group = min(range(len(text_columns)), key=lambda i: df[text_columns[i]].nunique())
+category = st.sidebar.selectbox("Group by (text column)", text_columns, index=default_group)
 value = st.sidebar.selectbox("Measure (number column)", number_columns)
 
 # filter
