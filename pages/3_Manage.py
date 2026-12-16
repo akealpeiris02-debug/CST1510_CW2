@@ -6,14 +6,20 @@ import pandas as pd
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
+from app_model.records import ensure_records, add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
 
 st.set_page_config(page_title="Manage", layout="wide")
 require_login()
 
 st.title("Manage the data")
+
+# Week 12: only an admin may change or delete data (the role is stored in the users table)
+if st.session_state["role"] != "admin":
+    st.error("Only an admin can add, edit or delete rows. You can still view the data on the Data page.")
+    st.stop()
 conn = connect_database()
+ensure_records(conn)          # builds the table from raw.csv on a fresh deploy
 
 df = get_all_records(conn)
 if df.empty:
