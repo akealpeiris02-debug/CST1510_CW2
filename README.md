@@ -3,7 +3,7 @@
 A small web app that shows COVID-19 figures for every country, charts them, and lets a logged-in
 user search, manage and ask an AI questions about the data. Made for CST1510 (CW2).
 
-**Live app:** PASTE-YOUR-STREAMLIT-URL-HERE
+**Live app:** https://asp-covid-app.streamlit.app/
 
 **Data:** COVID-19 totals per country from the disease.sh API, https://disease.sh/v3/covid-19/countries
 (country, continent, cases, deaths, recovered, tests, population, active).
