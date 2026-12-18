@@ -74,7 +74,7 @@ def register_user(conn, username, password):
         return False, "Username cannot be empty."
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
-    if len(password.encode("utf-8")) > 72:          # bcrypt cannot hash more than 72 bytes (it raises an error)
+    if len(password.encode("utf-8")) > 72:          # bcrypt limit is 72 bytes
         return False, "Password must be at most 72 characters."
     role = "admin" if len(get_all_users(conn)) == 0 else "user"   # the very first account is the admin
     try:

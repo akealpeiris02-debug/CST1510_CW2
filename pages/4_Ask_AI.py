@@ -1,5 +1,5 @@
 """
-pages/4_Ask_AI.py - Week 12: chat with an AI about the COVID-19 data.
+pages/4_Ask_AI.py - chat with an AI about the COVID-19 data.
 """
 
 import os
@@ -16,7 +16,7 @@ require_login()
 
 
 def find_api_key():
-    """Look in an environment variable first, then in .streamlit/secrets.toml (or the Cloud Secrets panel)."""
+    """Get the key from an environment variable or st.secrets."""
     key = os.environ.get("AI_API_KEY")
     if key:
         return key

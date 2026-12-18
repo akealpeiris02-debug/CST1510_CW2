@@ -17,7 +17,7 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
-ensure_records(conn)          # Week 12: a fresh deploy builds its data table from DATA/raw.csv
+ensure_records(conn)          # build the table from raw.csv if missing
 
 st.title("CST1510 Data App")
 

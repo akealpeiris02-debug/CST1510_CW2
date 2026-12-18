@@ -1,8 +1,4 @@
-"""
-tests/test_project.py - Week 12: automatic checks that need no internet and no API key.
-
-Run them from the CST1510_CW2 folder:  python -m pytest
-"""
+"""tests/test_project.py - run with: python -m pytest"""
 
 import pandas as pd
 import pytest
@@ -208,3 +204,52 @@ def test_ask_ai_sends_the_question_and_history_and_returns_the_answer():
 
 def test_ask_ai_without_a_key_does_not_crash():
     assert "No API key" in ask_ai("hi", pd.DataFrame({"x": [1]}))
+
+
+# ---- classes: Country and RecordStore ------------------------------------------------
+
+from app_model.country import Country, make_countries
+from app_model.records import RecordStore
+
+
+def test_country_stores_its_data_and_works_out_rates():
+    c = Country("Testland", "Europe", cases=1000, deaths=20, recovered=900, population=2_000_000)
+    assert c.name == "Testland" and c.continent == "Europe"
+    assert c.death_rate() == 2.0                 # 20 / 1000 * 100
+    assert c.recovery_rate() == 90.0
+    assert c.cases_per_million() == 500.0        # 1000 / 2,000,000 * 1,000,000
+
+
+def test_country_with_no_cases_or_population_does_not_divide_by_zero():
+    c = Country("Empty", "Asia", cases=0, deaths=0, population=0)
+    assert c.death_rate() == 0.0
+    assert c.cases_per_million() == 0.0
+
+
+def test_country_turns_missing_or_bad_values_into_zero():
+    c = Country("Gaps", "Africa", cases=None, deaths="not a number", population=float("nan"))
+    assert (c.cases, c.deaths, c.population) == (0.0, 0.0, 0.0)
+
+
+def test_make_countries_builds_one_object_per_row():
+    df = pd.DataFrame({"country": ["A", "B"], "continent": ["Asia", "Europe"],
+                       "cases": [100, 200], "deaths": [1, 10]})
+    countries = make_countries(df)
+    assert len(countries) == 2
+    assert countries[1].name == "B" and countries[1].death_rate() == 5.0
+
+
+def test_record_store_add_update_delete(tmp_path):
+    store = RecordStore(make_records(tmp_path))
+    store.add({"country": "Peru", "cases": 30})
+    assert store.count() == 3
+    assert store.update(1, "cases", 99) is True
+    assert store.all().iloc[0]["cases"] == 99
+    assert store.delete(1) is True
+    assert store.count() == 2
+
+
+def test_record_store_reports_a_missing_row(tmp_path):
+    store = RecordStore(make_records(tmp_path))
+    assert store.update(999, "cases", 1) is False   # no row 999, nothing changed
+    assert store.delete(999) is False

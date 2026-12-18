@@ -21,13 +21,7 @@ def table_exists(conn):
 
 
 def ensure_records(conn, csv_path=RAW_CSV):
-    """Week 12: fill the records table from raw.csv if it is missing.
-
-    app.db is never uploaded to GitHub (.gitignore), so a fresh copy of the app
-    (for example on Streamlit Cloud) starts with an empty database. raw.csv IS
-    uploaded, so the app can build its own table the first time it runs.
-    Returns True if the table is there afterwards.
-    """
+    """Create the records table from raw.csv if it is missing (app.db is not on GitHub)."""
     if table_exists(conn):
         return True
     if not Path(csv_path).exists():
@@ -100,3 +94,34 @@ def delete_record(conn, row_id):
     cur.execute(f"DELETE FROM {TABLE} WHERE rowid = ?", (row_id,))
     conn.commit()
     return cur.rowcount
+
+
+class RecordStore:
+    """The records table as an object that keeps its own connection."""
+
+    def __init__(self, conn):
+        self.conn = conn
+        ensure_records(self.conn)        # create the table if missing
+
+    def all(self):
+        return get_all_records(self.conn)
+
+    def columns(self):
+        return get_columns(self.conn)
+
+    def count(self):
+        return count_records(self.conn)
+
+    def search(self, column, text):
+        return search_records(self.conn, column, text)
+
+    def add(self, values):
+        add_record(self.conn, values)
+
+    def update(self, row_id, column, value):
+        """Returns True if a row was changed, False if no row has that id."""
+        return update_record(self.conn, row_id, column, value) > 0
+
+    def delete(self, row_id):
+        """Returns True if a row was deleted, False if no row has that id."""
+        return delete_record(self.conn, row_id) > 0

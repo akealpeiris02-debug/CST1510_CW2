@@ -13,7 +13,7 @@ require_login()
 
 st.title("Data")
 conn = connect_database()
-ensure_records(conn)          # builds the table from raw.csv on a fresh deploy
+ensure_records(conn)          # build the table if missing
 
 try:
     df = get_all_records(conn)

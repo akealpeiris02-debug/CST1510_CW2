@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import ensure_records, add_record, delete_record, get_all_records, get_columns, update_record
+from app_model.records import RecordStore
 from app_model.session import require_login
 
 st.set_page_config(page_title="Manage", layout="wide")
@@ -14,19 +14,19 @@ require_login()
 
 st.title("Manage the data")
 
-# Week 12: only an admin may change or delete data (the role is stored in the users table)
+# only admins can change data
 if st.session_state["role"] != "admin":
     st.error("Only an admin can add, edit or delete rows. You can still view the data on the Data page.")
     st.stop()
 conn = connect_database()
-ensure_records(conn)          # builds the table from raw.csv on a fresh deploy
+store = RecordStore(conn)     # handles the records table
 
-df = get_all_records(conn)
+df = store.all()
 if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-columns = get_columns(conn)
+columns = store.columns()
 is_number = {c: pd.api.types.is_numeric_dtype(df[c]) for c in columns}
 
 add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
@@ -40,7 +40,7 @@ with add_tab:
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
-            add_record(conn, values)
+            store.add(values)
             st.success("Row added.")
 
 with edit_tab:
@@ -51,7 +51,7 @@ with edit_tab:
     else:
         new_value = st.text_input("New value", key="edit_text")
     if st.button("Save change"):
-        if update_record(conn, int(row_id), column, new_value):
+        if store.update(int(row_id), column, new_value):
             st.success("Updated.")
         else:
             st.error("No row has that id.")
@@ -60,7 +60,7 @@ with delete_tab:
     delete_id = st.number_input("row_id of the row to delete", min_value=1, step=1, key="delete_id")
     sure = st.checkbox("Yes, delete it for good")
     if st.button("Delete row", disabled=not sure):
-        if delete_record(conn, int(delete_id)):
+        if store.delete(int(delete_id)):
             st.success("Deleted.")
         else:
             st.error("No row has that id.")

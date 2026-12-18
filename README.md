@@ -32,13 +32,14 @@ Run the tests with `python -m pytest`. They need no internet and no API key.
 | `load_data.py` | copies the CSV into the database |
 | `main.py` | home page: register and log in |
 | `pages/1_Data.py` | view, search, filter and sort the data |
-| `pages/2_Dashboard.py` | metrics and charts: which continent has the highest average |
+| `pages/2_Dashboard.py` | metrics and charts: which continent has the highest average; one-country view and highest death rates |
 | `pages/3_Manage.py` | add, edit and delete rows (admin only) |
 | `pages/4_Ask_AI.py` | chat with an AI about the data |
 | `app_model/db.py` | connects to the SQLite database |
 | `app_model/schema.py` | creates the users table |
 | `app_model/users.py` | bcrypt password hashing, register, login, user SQL |
-| `app_model/records.py` | read, search, add, edit and delete the data (parameterised SQL) |
+| `app_model/records.py` | read, search, add, edit and delete the data (parameterised SQL); `RecordStore` class |
+| `app_model/country.py` | `Country` class: one country's figures, with death rate, recovery rate and cases per million |
 | `app_model/session.py` | remembers who is logged in |
 | `app_model/ai.py` | builds a summary of the data and asks the AI |
 | `tests/test_project.py` | automatic checks |
